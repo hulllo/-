@@ -7,7 +7,6 @@ function resetGameState() {
     gameState.score = 0;
     gameState.correctCount = 0;
     gameState.wrongCount = 0;
-    gameState.streak = 0;
     gameState.isAnswering = true;
     gameState.inWrongPractice = false;
     gameState.wrongPracticeQueue = [];
@@ -25,12 +24,9 @@ function resetGameState() {
     elements.score.textContent = gameState.score;
     elements.correctCount.textContent = gameState.correctCount;
     elements.wrongCount.textContent = gameState.wrongCount;
-    elements.streakCount.textContent = gameState.streak;
     
     elements.practiceInfo.style.display = 'none';
     elements.practiceStats.style.display = 'none';
-    
-    elements.streakCount.parentElement.style.display = 'block';
     
     elements.answerContainer.style.display = 'flex';
     elements.controls.style.display = 'flex';
@@ -400,8 +396,6 @@ function nextQuestion() {
                 elements.question.innerHTML = '<div class="mastery-message">恭喜！所有错题都已掌握！</div>';
                 elements.answerContainer.style.display = 'none';
                 elements.controls.style.display = 'none';
-                
-                elements.streakCount.parentElement.style.display = 'block';
                 
                 const homeButton = document.createElement('button');
                 homeButton.className = 'btn action-btn';

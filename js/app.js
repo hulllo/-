@@ -27,7 +27,6 @@ const elements = {
     score: document.getElementById('score'),
     correctCount: document.getElementById('correctCount'),
     wrongCount: document.getElementById('wrongCount'),
-    streakCount: document.getElementById('streakCount'),
     
     // 练习信息
     practiceInfo: document.getElementById('practiceInfo'),
@@ -90,7 +89,6 @@ const gameState = {
     score: 0,
     correctCount: 0,
     wrongCount: 0,
-    streak: 0,
     isAnswering: true,
     
     // 当前题目
@@ -157,8 +155,6 @@ function goToHomePage() {
     elements.startBtn.style.display = 'block';
     elements.practiceInfo.style.display = 'none';
     elements.progressContainer.style.display = 'none';
-    
-    elements.streakCount.parentElement.style.display = 'block';
 }
 
 /**
@@ -197,11 +193,6 @@ function renderWrongBook() {
         const item = document.createElement('div');
         item.className = `wrong-item ${question.mastered ? 'mastered-item' : ''}`;
         
-        const streakDots = [];
-        for (let i = 0; i < 3; i++) {
-            streakDots.push(`<div class="streak-dot ${i < question.correctStreak ? 'active' : ''}"></div>`);
-        }
-        
         let displayExpression;
         if (question.num3 !== undefined && question.operator2 !== undefined) {
             displayExpression = question.originalExpression || 
@@ -213,8 +204,7 @@ function renderWrongBook() {
         
         item.innerHTML = `
             <div>
-                <strong>${displayExpression}</strong><br>
-                <div class="streak-indicator">${streakDots.join('')}</div>
+                <strong>${displayExpression}</strong>
             </div>
             <div>${question.mastered ? '✓' : ''}</div>
         `;
@@ -252,8 +242,6 @@ function startWrongPractice() {
     elements.wrongBook.style.display = 'none';
     elements.gameContainer.style.display = 'block';
     elements.progressContainer.style.display = 'none';
-    
-    elements.streakCount.parentElement.style.display = 'none';
 
     generateQuestion();
 }
