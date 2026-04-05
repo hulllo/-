@@ -1,6 +1,11 @@
 // 主应用逻辑模块 - 处理初始化、事件监听和UI交互
 
 /**
+ * 应用版本信息
+ */
+const APP_VERSION = 'V1.2';
+
+/**
  * 全局DOM元素引用
  */
 const elements = {
@@ -511,6 +516,10 @@ function initEvents() {
  * 初始化游戏
  */
 window.onload = function() {
+    // 输出版本信息
+    console.log(`%c加减法小天才 ${APP_VERSION}`, 'font-size: 20px; font-weight: bold; color: #4da6ff;');
+    console.log('© 2025 潘育创. 保留所有权利。');
+    
     // 初始化音效系统
     initSoundSystem();
     
