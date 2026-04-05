@@ -489,6 +489,21 @@ function showSessionResult() {
     gameState.sessionEndTime = new Date();
     const duration = Math.round((gameState.sessionEndTime - gameState.sessionStartTime) / 1000);
     
+    // 准备题目列表用于保存
+    const questionsList = gameState.sessionQuestions.map((q, index) => ({
+        index: index + 1,
+        expression: q.originalExpression || `${q.num1} ${q.operator} ${q.num2} = ${q.answer}`,
+        userAnswer: q.userAnswer,
+        correctAnswer: q.answer,
+        isCorrect: q.isCorrect,
+        num1: q.num1,
+        num2: q.num2,
+        operator: q.operator,
+        num3: q.num3,
+        operator2: q.operator2,
+        unknownPosition: q.unknownPosition
+    }));
+    
     const historyRecord = {
         id: Date.now(),
         date: gameState.sessionStartTime.toLocaleString('zh-CN'),
@@ -499,7 +514,8 @@ function showSessionResult() {
         score: Math.round((gameState.sessionQuestions.filter(q => q.isCorrect).length / gameState.sessionQuestions.length) * 100),
         range: gameState.maxValue,
         operation: gameState.operation,
-        level: gameState.level
+        level: gameState.level,
+        questions: questionsList  // 添加题目列表
     };
     
     gameState.history.unshift(historyRecord);

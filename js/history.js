@@ -22,28 +22,76 @@ function renderHistory() {
         return;
     }
     
-    gameState.history.forEach(record => {
+    gameState.history.forEach((record, recordIndex) => {
         const item = document.createElement('div');
         item.className = 'history-item';
         
-        item.innerHTML = `
-            <div class="history-item-header">
+        // 基本信息
+        let html = `
+            <div class="history-item-header" onclick="toggleHistoryDetail(${recordIndex})">
                 <span>${record.date}</span>
                 <span>${formatDuration(record.duration)}</span>
+                <span class="expand-icon">▼</span>
             </div>
             <div class="history-item-details">
                 <div class="history-stat">总题数: ${record.totalQuestions}</div>
                 <div class="history-stat">正确: ${record.correct}</div>
                 <div class="history-stat">错误: ${record.wrong}</div>
-                <div class="history-stat">得分: ${record.score}</div>
+                <div class="history-stat">得分: ${record.score}%</div>
                 <div class="history-stat">范围: ${record.range}以内</div>
                 <div class="history-stat">类型: ${getOperationName(record.operation)}</div>
                 <div class="history-stat">级别: ${getLevelName(record.level)}</div>
             </div>
         `;
         
+        // 题目详情（默认隐藏）
+        if (record.questions && record.questions.length > 0) {
+            html += `<div class="history-questions" id="history-questions-${recordIndex}" style="display: none;">`;
+            html += `<h4>练习题目：</h4>`;
+            
+            record.questions.forEach((q, qIndex) => {
+                const statusClass = q.isCorrect ? 'question-correct' : 'question-wrong';
+                const statusIcon = q.isCorrect ? '✓' : '✗';
+                
+                html += `
+                    <div class="question-item ${statusClass}">
+                        <div class="question-header">
+                            <span class="question-number">第${q.index}题</span>
+                            <span class="question-status">${statusIcon}</span>
+                        </div>
+                        <div class="question-content">
+                            <div class="question-expression">${q.expression}</div>
+                            ${!q.isCorrect ? `<div class="question-answer">你的答案: ${q.userAnswer} | 正确答案: ${q.correctAnswer}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+        }
+        
+        item.innerHTML = html;
         elements.historyItems.appendChild(item);
     });
+}
+
+/**
+ * 切换题目详情的显示/隐藏
+ * @param {number} recordIndex - 历史记录的索引
+ */
+function toggleHistoryDetail(recordIndex) {
+    const questionsDiv = document.getElementById(`history-questions-${recordIndex}`);
+    const expandIcon = questionsDiv?.previousElementSibling?.querySelector('.expand-icon');
+    
+    if (questionsDiv) {
+        if (questionsDiv.style.display === 'none') {
+            questionsDiv.style.display = 'block';
+            if (expandIcon) expandIcon.textContent = '▲';
+        } else {
+            questionsDiv.style.display = 'none';
+            if (expandIcon) expandIcon.textContent = '▼';
+        }
+    }
 }
 
 /**
