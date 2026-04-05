@@ -75,6 +75,9 @@ const elements = {
  * 游戏状态管理
  */
 const gameState = {
+    // 音效设置
+    soundEnabled: true,
+    
     // 基本设置
     maxValue: 20,
     rangeLimit: 20,
@@ -511,6 +514,9 @@ function initEvents() {
  * 初始化游戏
  */
 window.onload = function() {
+    // 初始化音效系统
+    initSoundSystem();
+    
     // 预加载音频
     elements.cheerSound.load();
     
