@@ -1,6 +1,125 @@
 // 主应用逻辑模块 - 处理初始化、事件监听和UI交互
 
 /**
+ * 全局DOM元素引用
+ */
+const elements = {
+    // 设置区域
+    settings: document.getElementById('settings'),
+    startBtn: document.getElementById('startBtn'),
+    
+    // 游戏容器
+    gameContainer: document.getElementById('gameContainer'),
+    
+    // 进度条
+    progressContainer: document.getElementById('progressText')?.parentElement,
+    progressFill: document.getElementById('progressFill'),
+    progressText: document.getElementById('progressText'),
+    
+    // 题目和答案
+    question: document.getElementById('question'),
+    answerInput: document.getElementById('answerInput'),
+    answerContainer: document.getElementById('answerInput')?.parentElement,
+    submitBtn: document.getElementById('submitBtn'),
+    controls: document.getElementById('submitBtn')?.parentElement,
+    
+    // 统计信息
+    score: document.getElementById('score'),
+    correctCount: document.getElementById('correctCount'),
+    wrongCount: document.getElementById('wrongCount'),
+    streakCount: document.getElementById('streakCount'),
+    
+    // 练习信息
+    practiceInfo: document.getElementById('practiceInfo'),
+    practiceProgress: document.getElementById('practiceProgress'),
+    practiceStats: document.getElementById('practiceStats'),
+    practiceTotal: document.getElementById('practiceTotal'),
+    practiceMastered: document.getElementById('practiceMastered'),
+    
+    // 结果页面
+    sessionResult: document.getElementById('sessionResult'),
+    sessionTotal: document.getElementById('sessionTotal'),
+    sessionCorrect: document.getElementById('sessionCorrect'),
+    sessionWrong: document.getElementById('sessionWrong'),
+    sessionScore: document.getElementById('sessionScore'),
+    sessionWrongQuestions: document.getElementById('sessionWrongQuestions'),
+    sessionCorrectQuestions: document.getElementById('sessionCorrectQuestions'),
+    restartSessionBtn: document.getElementById('restartSessionBtn'),
+    practiceSessionBtn: document.getElementById('practiceWrongQuestionsBtn'),
+    
+    // 导航按钮
+    homeBtn: document.getElementById('homeBtn'),
+    wrongBookBtn: document.getElementById('wrongBookBtn'),
+    
+    // 错题本
+    wrongBook: document.getElementById('wrongBook'),
+    wrongItems: document.getElementById('wrongItems'),
+    resetMasteryBtn: document.getElementById('resetMasteryBtn'),
+    closeBookBtn: document.getElementById('closeBookBtn'),
+    masteryMessage: document.getElementById('masteryMessage'),
+    
+    // 历史记录
+    historyPanel: document.getElementById('historyPanel'),
+    historyItems: document.getElementById('historyItems'),
+    clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+    closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+    
+    // 音效
+    cheerSound: document.getElementById('cheerSound'),
+    
+    // 庆祝动画
+    confetti: document.getElementById('confetti')
+};
+
+/**
+ * 游戏状态管理
+ */
+const gameState = {
+    // 基本设置
+    maxValue: 20,
+    rangeLimit: 20,
+    questionCount: 30,
+    operation: 'add', // 'add', 'subtract', 'both'
+    unknownPositionMode: 'result', // 'result', 'first', 'second', 'random'
+    level: 'two', // 'two', 'three'
+    
+    // 游戏状态
+    score: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    streak: 0,
+    isAnswering: true,
+    
+    // 当前题目
+    currentQuestion: null,
+    
+    // 进度跟踪
+    currentQuestionIndex: 0,
+    sessionStartTime: null,
+    
+    // 错题本相关
+    wrongBook: [],
+    
+    // 练习模式
+    inWrongPractice: false,
+    wrongPracticeQueue: [],
+    currentPracticeIndex: 0,
+    practiceStats: {
+        total: 0,
+        mastered: 0,
+        practiced: 0
+    },
+    
+    // 本次练习记录
+    sessionQuestions: [],
+    sessionWrongQuestions: [],
+    sessionCorrectQuestions: [],
+    
+    // 历史记录
+    history: []
+};
+
+/**
  * 开始游戏
  */
 function startGame() {
@@ -317,15 +436,21 @@ function initEvents() {
     });
     
     // 回到主页面按钮
-    elements.homeBtn.addEventListener('click', () => {
-        showConfirmModal('确定要回到主页面吗？当前练习进度将会丢失。', goToHomePage);
-    });
+    if (elements.homeBtn) {
+        elements.homeBtn.addEventListener('click', () => {
+            showConfirmModal('确定要回到主页面吗？当前练习进度将会丢失。', goToHomePage);
+        });
+    }
     
     // 错题本按钮
-    elements.wrongBookBtn.addEventListener('click', showWrongBook);
+    if (elements.wrongBookBtn) {
+        elements.wrongBookBtn.addEventListener('click', showWrongBook);
+    }
     
     // 练习错题按钮
-    elements.practiceBtn.addEventListener('click', startWrongPractice);
+    if (elements.practiceBtn) {
+        elements.practiceBtn.addEventListener('click', startWrongPractice);
+    }
     
     // 结果页面的回到主页面按钮
     const homeFromResultBtn = document.getElementById('homeFromResultBtn');
@@ -336,19 +461,26 @@ function initEvents() {
     }
     
     // 重置掌握状态按钮
-    elements.resetMasteryBtn.addEventListener('click', resetMastery);
+    if (elements.resetMasteryBtn) {
+        elements.resetMasteryBtn.addEventListener('click', resetMastery);
+    }
     
     // 关闭错题本按钮
-    elements.closeBookBtn.addEventListener('click', () => {
-        elements.wrongBook.style.display = 'none';
-        elements.gameContainer.style.display = 'block';
-    });
+    if (elements.closeBookBtn) {
+        elements.closeBookBtn.addEventListener('click', () => {
+            goToHomePage();
+        });
+    }
     
     // 练习本次错题按钮
-    elements.practiceSessionBtn.addEventListener('click', practiceSessionWrongQuestions);
+    if (elements.practiceSessionBtn) {
+        elements.practiceSessionBtn.addEventListener('click', practiceSessionWrongQuestions);
+    }
     
     // 重新开始本次练习按钮
-    elements.restartSessionBtn.addEventListener('click', restartSession);
+    if (elements.restartSessionBtn) {
+        elements.restartSessionBtn.addEventListener('click', restartSession);
+    }
     
     // 查看历史记录按钮
     const viewHistoryBtn = document.createElement('button');
@@ -358,15 +490,21 @@ function initEvents() {
     elements.settings.appendChild(viewHistoryBtn);
     elements.viewHistoryBtn = viewHistoryBtn;
     
-    elements.viewHistoryBtn.addEventListener('click', showHistory);
+    if (elements.viewHistoryBtn) {
+        elements.viewHistoryBtn.addEventListener('click', showHistory);
+    }
     
-    elements.clearHistoryBtn.addEventListener('click', clearHistory);
+    if (elements.clearHistoryBtn) {
+        elements.clearHistoryBtn.addEventListener('click', clearHistory);
+    }
     
-    elements.closeHistoryBtn.addEventListener('click', () => {
-        elements.historyPanel.style.display = 'none';
-        elements.settings.style.display = 'flex';
-        elements.startBtn.style.display = 'block';
-    });
+    if (elements.closeHistoryBtn) {
+        elements.closeHistoryBtn.addEventListener('click', () => {
+            elements.historyPanel.style.display = 'none';
+            elements.settings.style.display = 'flex';
+            elements.startBtn.style.display = 'block';
+        });
+    }
 }
 
 /**
