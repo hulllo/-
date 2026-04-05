@@ -156,6 +156,7 @@ function goToHomePage() {
     elements.settings.style.display = 'flex';
     elements.startBtn.style.display = 'block';
     elements.practiceInfo.style.display = 'none';
+    elements.progressContainer.style.display = 'none';
     
     elements.streakCount.parentElement.style.display = 'block';
 }

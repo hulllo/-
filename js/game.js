@@ -424,6 +424,8 @@ function nextQuestion() {
  * 显示本次练习结果
  */
 function showSessionResult() {
+    // 隐藏进度条和答题相关元素
+    elements.progressContainer.style.display = 'none';
     elements.answerContainer.style.display = 'none';
     elements.controls.style.display = 'none';
     
