@@ -49,6 +49,7 @@ const elements = {
     // 导航按钮
     homeBtn: document.getElementById('homeBtn'),
     wrongBookBtn: document.getElementById('wrongBookBtn'),
+    practiceBtn: document.getElementById('practiceBtn'),
     
     // 错题本
     wrongBook: document.getElementById('wrongBook'),
@@ -161,11 +162,18 @@ function goToHomePage() {
  * 重置掌握状态
  */
 function resetMastery() {
+    if (gameState.wrongBook.length === 0) {
+        showModal('错题本为空，没有可重置的题目');
+        return;
+    }
+    
     gameState.wrongBook.forEach(question => {
-        question.correctStreak = 0;
         question.mastered = false;
     });
+    
+    saveWrongBookToLocalStorage();
     showWrongBook();
+    showModal('已重置所有错题的掌握状态');
 }
 
 /**
