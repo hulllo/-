@@ -1505,10 +1505,15 @@
         function checkAnswer() {
             if (!gameState.isAnswering) return;
             
+            // 立即锁定答题状态，防止重复提交
+            gameState.isAnswering = false;
+            
             const userAnswer = parseInt(elements.answerInput.value);
             
             if (isNaN(userAnswer)) {
                 showModal('请输入一个有效的数字！');
+                // 如果输入无效，恢复答题状态
+                gameState.isAnswering = true;
                 return;
             }
             
@@ -1653,10 +1658,68 @@
             elements.wrongCount.textContent = gameState.wrongCount;
             // elements.streakCount.textContent = gameState.streak;  // 不再更新连续答对显示
             
-            // 播放庆祝效果
-            showCelebration();
+            // 播放简洁明快的庆祝效果
+            showSimpleCelebration();
+            
+            // 注意：不在这里恢复isAnswering，等待nextQuestion中生成新题目后再恢复
         }
-                // 播放欢呼音效的函数
+        
+        // 显示简洁明快的庆祝效果
+        function showSimpleCelebration() {
+            elements.confetti.style.display = "block";
+            elements.confetti.innerHTML = "";
+            
+            // 创建简洁的彩色圆点下落效果
+            createSimpleConfetti();
+            
+            // 1秒后清理
+            setTimeout(() => {
+                elements.confetti.style.display = "none";
+                elements.confetti.innerHTML = "";
+            }, 1000);
+        }
+        
+        // 创建简洁的彩色圆点
+        function createSimpleConfetti() {
+            const confettiCount = 40;
+            const colors = ['#ff6b6b', '#4da6ff', '#4caf50', '#ffcd6b', '#ff8e41', '#a78bfa'];
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const particle = document.createElement("div");
+                particle.style.position = "absolute";
+                particle.style.left = Math.random() * 100 + "%";
+                particle.style.top = "-10px";
+                particle.style.width = (Math.random() * 8 + 6) + "px";
+                particle.style.height = (Math.random() * 8 + 6) + "px";
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.borderRadius = "50%";
+                particle.style.pointerEvents = "none";
+                
+                elements.confetti.appendChild(particle);
+                
+                // 简单的下落动画
+                const fallDuration = Math.random() * 500 + 800;
+                const fallAnimation = particle.animate([
+                    { 
+                        transform: `translateY(0) rotate(0deg)`,
+                        opacity: 1
+                    },
+                    { 
+                        transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`,
+                        opacity: 0.8
+                    }
+                ], {
+                    duration: fallDuration,
+                    easing: "ease-out"
+                });
+                
+                fallAnimation.onfinish = () => {
+                    particle.remove();
+                };
+            }
+        }
+        
+        // 播放欢呼音效的函数
         function playCheerSound() {
             try {
                 elements.cheerSound.currentTime = 0; // 重置播放位置
@@ -1737,6 +1800,8 @@
             setTimeout(() => {
                 nextQuestion();
             }, 1000);
+            
+            // 注意：不在这里恢复isAnswering，等待nextQuestion中生成新题目后再恢复
         }
         
         // 显示错误答案的爆炸效果（大红叉+爆炸动画）
@@ -1997,6 +2062,9 @@
             
             // 生成新题目
             generateQuestion();
+            
+            // 恢复答题状态，允许回答下一题
+            gameState.isAnswering = true;
         }
         
         // 显示本次练习结果
