@@ -1059,14 +1059,38 @@
                 }
             });
             
-            // 回到主页面按钮
-            elements.homeBtn.addEventListener('click', goToHomePage);
+            // 回到主页面按钮 - 添加警告对话框
+            elements.homeBtn.addEventListener('click', () => {
+                showConfirmModal('确定要回到主页面吗？当前练习进度将会丢失。', goToHomePage);
+            });
             
             // 错题本按钮
             elements.wrongBookBtn.addEventListener('click', showWrongBook);
             
             // 练习错题按钮
             elements.practiceBtn.addEventListener('click', startWrongPractice);
+            
+            // 返回主页按钮（结果页面）- 添加警告对话框
+            elements.backToHomeBtn.addEventListener('click', () => {
+                showConfirmModal('确定要回到主页面吗？', goToHomePage);
+            });
+            
+            // 结果页面的回到主页面按钮
+            const homeFromResultBtn = document.getElementById('homeFromResultBtn');
+            if (homeFromResultBtn) {
+                homeFromResultBtn.addEventListener('click', () => {
+                    showConfirmModal('确定要回到主页面吗？', goToHomePage);
+                });
+            }
+            
+            // 返回练习按钮（结果页面）
+            elements.backToPracticeBtn.addEventListener('click', () => {
+                showConfirmModal('确定要返回练习吗？', () => {
+                    showPracticePage();
+                    startPractice();
+                });
+            });
+
             
             // 重置掌握状态按钮
             elements.resetMasteryBtn.addEventListener('click', resetMastery);
@@ -1082,6 +1106,10 @@
             
             // 重新开始本次练习按钮
             elements.restartSessionBtn.addEventListener('click', restartSession);
+            
+            // 从掌握状态返回主页按钮
+            // elements.backToHomeFromMastery.addEventListener('click', goToHomePage);
+                        // 新增历史记录按钮（在设置区域添加）
             
             // 返回主页按钮
             elements.backToHomeBtn.addEventListener('click', goToHomePage);
@@ -1565,6 +1593,52 @@
                     modal.style.display = 'none';
                     // 焦点回到答案输入框
                     elements.answerInput.focus();
+                }
+            };
+            
+            // 焦点回到对话框
+            modal.focus();
+        }
+        
+        // 显示自定义确认对话框
+        function showConfirmModal(message, onConfirm) {
+            const modal = document.getElementById('customModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const modalOkBtn = document.getElementById('modalOkBtn');
+            const closeModalSpan = document.querySelector('.close-modal');
+            
+            // 设置消息内容
+            modalMessage.textContent = message;
+            
+            // 修改确定按钮文本为"确定"
+            modalOkBtn.textContent = '确定';
+            
+            // 显示对话框
+            modal.style.display = 'flex';
+            
+            // 确定按钮事件 - 执行确认回调
+            modalOkBtn.onclick = function() {
+                modal.style.display = 'none';
+                if (onConfirm && typeof onConfirm === 'function') {
+                    onConfirm();
+                }
+                // 恢复按钮文本
+                modalOkBtn.textContent = '确定';
+            };
+            
+            // 关闭按钮事件
+            closeModalSpan.onclick = function() {
+                modal.style.display = 'none';
+                // 恢复按钮文本
+                modalOkBtn.textContent = '确定';
+            };
+            
+            // 点击对话框外部关闭
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                    // 恢复按钮文本
+                    modalOkBtn.textContent = '确定';
                 }
             };
             
