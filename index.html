@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加减法小天才 - 一年级数学训练</title>
+    
+    <!-- 引入CSS文件 -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 音效控制按钮（右上角） -->
+        <div class="sound-toggle-container">
+            <button id="soundToggle" class="sound-toggle-btn">
+                <div class="sound-icon">🔊</div>
+            </button>
+        </div>
+        
+        <h1>加减法小天才</h1>
+        <div class="subtitle">小学一年级数学训练游戏</div>
+        
+        <!-- 设置区域 -->
+        <div class="settings" id="settings">
+            <div class="setting-group">
+                <h2>自定义数字范围</h2>
+                <div class="custom-range-container">
+                    <label for="customRange" class="custom-range-label">输入范围上限：</label>
+                    <input type="number" id="customRange" min="1" max="100" value="20" class="custom-range-input">
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h2>选择运算类型</h2>
+                <div class="btn-group">
+                    <button class="btn type-btn selected" data-value="add">加法</button>
+                    <button class="btn type-btn" data-value="subtract">减法</button>
+                    <button class="btn type-btn" data-value="both">加减混合</button>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h2>题目数量</h2>
+                <div class="custom-range-container">
+                    <label for="questionCount" class="custom-range-label">输入题目数量：</label>
+                    <input type="number" id="questionCount" min="1" max="100" value="30" class="custom-range-input">
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h2>未知数位置</h2>
+                <div class="btn-group">
+                    <button class="btn position-btn selected" data-value="result">固定在结果</button>
+                    <button class="btn position-btn" data-value="random">随机位置</button>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <h2>运算级别</h2>
+                <div class="btn-group">
+                    <button class="btn level-btn selected" data-value="two">两级运算</button>
+                    <button class="btn level-btn" data-value="three">三级运算</button>
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn start-btn" id="startBtn">开始练习</button>
+                    
+        <!-- 错题练习信息 -->
+        <div id="practiceInfo" class="practice-info" style="display: none;">
+            错题练习模式：<span id="practiceProgress">0/0</span>
+        </div>
+
+        <!-- 游戏容器 -->
+        <div class="game-container" id="gameContainer">
+            <div class="progress-container">
+                <div id="progressText">第 1 题 / 共 10 题</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+                </div>
+            </div>
+            
+            <div class="question-container" id="question">
+                请准备好开始答题！
+            </div>
+            
+            <div class="answer-container">
+                <input type="number" id="answerInput" placeholder="?">
+                <button class="btn" id="submitBtn">提交答案</button>
+            </div>
+            
+            <div class="controls">
+                <button class="btn action-btn" id="homeBtn">回到主页面</button>
+                <button class="btn action-btn" id="wrongBookBtn">查看错题本</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">得分: <span id="score">0</span></div>
+                <div class="stat-item">正确: <span id="correctCount">0</span></div>
+                <div class="stat-item">错误: <span id="wrongCount">0</span></div>
+                <div class="stat-item" style="display: none;">连续答对: <span id="streakCount">0</span><span class="streak">🔥</span></div>
+            </div>
+
+            <!-- 错题练习统计 -->
+            <div id="practiceStats" class="practice-stats" style="display: none;">
+                <div class="practice-stat">已练习: <span id="practiceTotal">0</span></div>
+                <div class="practice-stat">已掌握: <span id="practiceMastered">0</span></div>
+            </div>
+            
+            <!-- 本次练习结果 -->
+            <div id="sessionResult" class="session-result">
+                <h2>本次练习结果</h2>
+                
+                <div class="session-stats">
+                    <div class="session-stat">
+                        <div>总题数</div>
+                        <div class="session-stat-value" id="sessionTotal">0</div>
+                    </div>
+                    <div class="session-stat">
+                        <div>正确</div>
+                        <div class="session-stat-value" id="sessionCorrect">0</div>
+                    </div>
+                    <div class="session-stat">
+                        <div>错误</div>
+                        <div class="session-stat-value" id="sessionWrong">0</div>
+                    </div>
+                    <div class="session-stat">
+                        <div>得分</div>
+                        <div class="session-stat-value" id="sessionScore">0</div>
+                    </div>
+                </div>
+                
+                <div class="session-questions">
+                    <h3>错题列表</h3>
+                    <div id="sessionWrongQuestions">
+                        <!-- 错题内容会动态添加到这里 -->
+                    </div>
+                    
+                    <h3>正确题目列表</h3>
+                    <div id="sessionCorrectQuestions">
+                        <!-- 正确题目内容会动态添加到这里 -->
+                    </div>
+                </div>
+                
+                <div class="session-actions">
+                    <button class="btn action-btn" id="restartSessionBtn">重新开始本次练习</button>
+                    <button class="btn action-btn" id="practiceWrongQuestionsBtn">练习本次错题</button>
+                    <button class="btn action-btn" id="homeFromResultBtn">回到主页面</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 自定义对话框 -->
+        <div id="customModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>提示</h3>
+                    <span class="close-modal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">请输入一个有效的数字！</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="modalOkBtn" class="btn">确定</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 错题本 -->
+        <div class="wrong-book" id="wrongBook">
+            <h2>我的错题本</h2>
+            <div class="wrong-items" id="wrongItems">
+                <!-- 错题内容会动态添加到这里 -->
+            </div>
+            <div class="controls">
+                <button class="btn action-btn" id="practiceBtn">练习错题</button>
+                <button class="btn action-btn" id="resetMasteryBtn">重置掌握状态</button>
+                <button class="btn action-btn" id="closeBookBtn">返回练习</button>
+            </div>
+            <div id="masteryMessage" class="mastery-message" style="display: none;">
+                你真棒，你已完全掌握了所有错题了！
+            </div>
+        </div>
+        
+        <!-- 庆祝动画 -->
+        <div class="confetti" id="confetti"></div>
+
+        <!-- 历史记录面板 -->
+        <div class="history-panel" id="historyPanel">
+            <h2 class="history-title">练习历史记录</h2>
+            
+            <div class="history-controls">
+                <button class="btn action-btn" id="clearHistoryBtn">清除历史记录</button>
+                <button class="btn action-btn" id="closeHistoryBtn">返回</button>
+            </div>
+            
+            <div class="history-items" id="historyItems">
+                <!-- 历史记录内容会动态添加到这里 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="cheerSound" preload="auto">
+        <source src="https://img.tukuppt.com/newpreview_music/01/66/67/63c0ed0456aaf998.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 版权信息 -->
+    <div style="position: fixed; bottom: 10px; right: 10px; font-size: 12px; color: #666; text-align: right;">
+        © 2025 潘育创. 保留所有权利。
+    </div>
+
+    <!-- 引入JavaScript模块（按依赖顺序） -->
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
